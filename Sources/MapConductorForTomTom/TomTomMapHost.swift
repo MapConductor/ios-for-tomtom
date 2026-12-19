@@ -113,7 +113,7 @@ public final class TomTomMapHost: MapViewCoordinatorBase<TomTomMapViewState>, Ma
     private var circleController: TomTomCircleController?
     private var groundImageController: TomTomGroundImageController?
     private var rasterController: TomTomRasterLayerController?
-    private var overlayScope: MapOverlayScope?
+    private var binder: MapViewBinder?
     /// タイル方式マーカーのラスター層。content のラスター層に合流させて流す。
     private var markerTileRasterLayer: RasterLayerState?
     /// 直近の content のラスター層。マーカーのタイル層だけが変わったときに合流し直すため。
@@ -253,16 +253,17 @@ public final class TomTomMapHost: MapViewCoordinatorBase<TomTomMapViewState>, Ma
         controller.registerOverlayController(rasterController)
         controller.clearOverlaysHandler = { [weak self] in await self?.clearOverlays() }
 
-        let overlayScope = MapOverlayScope()
-        self.overlayScope = overlayScope
-        bindOverlayCollector(overlayScope.circleCollector, to: circleController)
-        bindOverlayCollector(overlayScope.polylineCollector, to: polylineController)
-        bindOverlayCollector(overlayScope.polygonCollector, to: polygonController)
-        bindOverlayCollector(overlayScope.rasterLayerCollector, to: rasterController)
-        bindOverlayCollector(overlayScope.groundImageCollector, to: groundImageController)
-
+        let binder = MapViewBinder()
+        self.binder = binder
         // マーカーのタイル層はマーカーが変わるたびに作り直される。content の同期を
         // 待たずにここで流さないと、次に画面が描き直されるまで古いタイルのまま残る。
+        binder.bindOverlays(
+            circles: OverlaySink(circleController),
+            polylines: OverlaySink(polylineController),
+            polygons: OverlaySink(polygonController),
+            groundImages: OverlaySink(groundImageController),
+            rasterLayers: OverlaySink(rasterController)
+        )
         markerController.markerTileRasterLayerCallback = { [weak self] state in
             guard let self else { return }
             self.markerTileRasterLayer = state
@@ -325,25 +326,23 @@ public final class TomTomMapHost: MapViewCoordinatorBase<TomTomMapViewState>, Ma
     public func updateContent(_ content: MapViewContent) {
         infoBubbleCoordinator?.syncInfoBubbles(content.infoBubbles)
         markerController?.tilingOptions = content.markerTilingOptions
-        markerController?.syncMarkers(content.markers)
-        overlayScope?.circleCollector.sync(content.circles.map { $0.state })
-        overlayScope?.polylineCollector.sync(content.polylines.map { $0.state })
-        overlayScope?.polygonCollector.sync(content.polygons.map { $0.state })
+        let hostContent = binder?.apply(content)
+        markerController?.syncMarkers(hostContent?.markers ?? content.markers)
         polygonController?.tiler?.refreshIfServerMoved()
-        if polylineController?.tiler?.setOptions(content.polylineTilingOptions) == true { overlayScope?.polylineCollector.flush() }
-        if circleController?.tiler?.setOptions(content.circleTilingOptions) == true { overlayScope?.circleCollector.flush() }
+        if polylineController?.tiler?.setOptions(content.polylineTilingOptions) == true { binder?.scope.polylineCollector.flush() }
+        if circleController?.tiler?.setOptions(content.circleTilingOptions) == true { binder?.scope.circleCollector.flush() }
         polylineController?.tiler?.refreshIfServerMoved()
         circleController?.tiler?.refreshIfServerMoved()
         contentRasterLayers = content.rasterLayers.map { $0.state }
         syncRasterLayers()
-        overlayScope?.groundImageCollector.sync(content.groundImages.map { $0.state })
         infoBubbleCoordinator?.updateAllLayouts()
     }
 
     /// content のラスター層に、タイル方式マーカーの層を合流させて流す。
     private func syncRasterLayers() {
         let tileLayer = markerTileRasterLayer.map { [$0] } ?? []
-        overlayScope?.rasterLayerCollector.sync(contentRasterLayers + tileLayer)
+        // The binder holds the content's layers; these go on top.
+        binder?.hostRasterLayers = tileLayer
     }
 
     // MARK: - MapDelegate
@@ -577,8 +576,8 @@ public final class TomTomMapHost: MapViewCoordinatorBase<TomTomMapViewState>, Ma
         groundImageController = nil
         rasterController?.unbind()
         rasterController = nil
-        overlayScope?.clear()
-        overlayScope = nil
+        binder?.unbindOverlays()
+        binder = nil
         infoBubbleCoordinator?.unbind()
         infoBubbleCoordinator = nil
         controller = nil
