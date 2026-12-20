@@ -119,6 +119,7 @@ public final class TomTomMapHost: MapViewCoordinatorBase<TomTomMapViewState>, Ma
     /// 直近の content のラスター層。マーカーのタイル層だけが変わったときに合流し直すため。
     private var contentRasterLayers: [RasterLayerState] = []
     private var infoBubbleCoordinator: InfoBubbleOverlayCoordinator?
+    private var markerAnimationCoordinator: MarkerAnimationOverlayCoordinator?
 
     private var cameraMoving = false
     private var appliedDesignId: String?
@@ -257,13 +258,6 @@ public final class TomTomMapHost: MapViewCoordinatorBase<TomTomMapViewState>, Ma
         self.binder = binder
         // マーカーのタイル層はマーカーが変わるたびに作り直される。content の同期を
         // 待たずにここで流さないと、次に画面が描き直されるまで古いタイルのまま残る。
-        binder.bindOverlays(
-            circles: OverlaySink(circleController),
-            polylines: OverlaySink(polylineController),
-            polygons: OverlaySink(polygonController),
-            groundImages: OverlaySink(groundImageController),
-            rasterLayers: OverlaySink(rasterController)
-        )
         markerController.markerTileRasterLayerCallback = { [weak self] state in
             guard let self else { return }
             self.markerTileRasterLayer = state
@@ -276,7 +270,7 @@ public final class TomTomMapHost: MapViewCoordinatorBase<TomTomMapViewState>, Ma
             await self?.polylineController?.bringToFront()
         }
 
-        self.infoBubbleCoordinator = InfoBubbleOverlayCoordinator(
+        let infoBubbleCoordinator = InfoBubbleOverlayCoordinator(
             container: infoBubbleContainer,
             project: { [weak map] point in
                 map?.pointForCoordinate(coordinate: CLLocationCoordinate2D(
@@ -291,14 +285,26 @@ public final class TomTomMapHost: MapViewCoordinatorBase<TomTomMapViewState>, Ma
                 return MarkerIconMetrics(size: icon.size, anchor: icon.anchor, infoAnchor: icon.infoAnchor)
             }
         )
+        self.infoBubbleCoordinator = infoBubbleCoordinator
 
-        markerController.renderer.animationOverlay = MarkerAnimationOverlayCoordinator(
+        markerAnimationCoordinator = MarkerAnimationOverlayCoordinator(
             container: infoBubbleContainer,
             project: { [weak map] point in
                 map?.pointForCoordinate(coordinate: CLLocationCoordinate2D(
                     latitude: point.latitude, longitude: point.longitude))
             },
-            projectionGate: screenProjectionGate(feature: "marker animation overlay")
+            projectionGate: screenProjectionGate(feature: "marker animation overlay"),
+            store: binder.scope.markerAnimations
+        )
+        binder.bindOverlays(
+            markers: OverlaySink(markerController),
+            circles: OverlaySink(circleController),
+            polylines: OverlaySink(polylineController),
+            polygons: OverlaySink(polygonController),
+            groundImages: OverlaySink(groundImageController),
+            rasterLayers: OverlaySink(rasterController),
+            infoBubbles: infoBubbleCoordinator,
+            markerAnimations: { [weak markerController] in markerController?.renderer.animationOverlay = $0 }
         )
 
         // Custom marker-drag gesture (grab-on-move, click-on-release).
@@ -324,13 +330,11 @@ public final class TomTomMapHost: MapViewCoordinatorBase<TomTomMapViewState>, Ma
     }
 
     public func updateContent(_ content: MapViewContent) {
-        infoBubbleCoordinator?.syncInfoBubbles(content.infoBubbles)
-        markerController?.tilingOptions = content.markerTilingOptions
-        let hostContent = binder?.apply(content)
-        markerController?.syncMarkers(hostContent?.markers ?? content.markers)
+        binder?.apply(content)
+        markerController?.tilingOptions = binder?.scope.markerTilingOptions ?? .Default
         polygonController?.tiler?.refreshIfServerMoved()
-        if polylineController?.tiler?.setOptions(content.polylineTilingOptions) == true { binder?.scope.polylineCollector.flush() }
-        if circleController?.tiler?.setOptions(content.circleTilingOptions) == true { binder?.scope.circleCollector.flush() }
+        if polylineController?.tiler?.setOptions(binder?.scope.polylineTilingOptions ?? .Default) == true { binder?.scope.polylineCollector.flush() }
+        if circleController?.tiler?.setOptions(binder?.scope.circleTilingOptions ?? .Default) == true { binder?.scope.circleCollector.flush() }
         polylineController?.tiler?.refreshIfServerMoved()
         circleController?.tiler?.refreshIfServerMoved()
         contentRasterLayers = content.rasterLayers.map { $0.state }
@@ -563,7 +567,12 @@ public final class TomTomMapHost: MapViewCoordinatorBase<TomTomMapViewState>, Ma
         if let recognizer = dragRecognizer { mapView?.removeGestureRecognizer(recognizer) }
         dragRecognizer = nil
         map?.delegate = nil
-        markerController?.renderer.animationOverlay?.unbind()
+        // Finishes the running marker animations and takes the bubbles off.
+        binder?.unbindOverlays()
+        binder = nil
+        markerAnimationCoordinator?.unbind()
+        markerAnimationCoordinator = nil
+        infoBubbleCoordinator = nil
         markerController?.unbind()
         markerController = nil
         polylineController?.unbind()
@@ -576,10 +585,6 @@ public final class TomTomMapHost: MapViewCoordinatorBase<TomTomMapViewState>, Ma
         groundImageController = nil
         rasterController?.unbind()
         rasterController = nil
-        binder?.unbindOverlays()
-        binder = nil
-        infoBubbleCoordinator?.unbind()
-        infoBubbleCoordinator = nil
         controller = nil
         map = nil
         mapView = nil
