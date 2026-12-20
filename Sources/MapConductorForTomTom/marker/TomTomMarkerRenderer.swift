@@ -20,7 +20,7 @@ final class TomTomMarkerRenderer: MarkerOverlayRendererProtocol {
 
     /// When set, drop/bounce animations run on the screen-space overlay layer (projection-independent);
     /// the native marker is hidden for the duration via `isVisible`.
-    var animationOverlay: MarkerAnimationOverlayCoordinator?
+    var animationOverlay: (any MarkerAnimationOverlayHost)?
 
     init(map: TomTomMap?) {
         self.map = map
@@ -101,7 +101,7 @@ final class TomTomMarkerRenderer: MarkerOverlayRendererProtocol {
     }
 
     func unbind() {
-        animationOverlay?.unbind()
+        // The binder finishes the running animations (MapViewBinder.unbindOverlays).
         animationOverlay = nil
         map = nil
     }
