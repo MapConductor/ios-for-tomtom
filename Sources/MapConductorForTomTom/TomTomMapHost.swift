@@ -15,29 +15,6 @@ import UIKit
 /// `@_spi(MapConductorDriver)` なのでアプリ向けの凍結 API には載らない
 /// （`scripts/api-surface.sh` が見る `.swiftinterface` に SPI は出ない）。
 
-/// 地図と、その上に重ねるオーバーレイ（InfoBubble / マーカーアニメ）の器。
-/// TomTom の `MapView` は自前でサブビューを足せないので 1 枚かぶせる。
-final class TomTomWrapperView: UIView {
-    let mapView: MapView
-    let overlayContainer: UIView
-
-    init(mapView: MapView, overlayContainer: UIView) {
-        self.mapView = mapView
-        self.overlayContainer = overlayContainer
-        super.init(frame: .zero)
-        addSubview(mapView)
-        addSubview(overlayContainer)
-    }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        mapView.frame = bounds
-        overlayContainer.frame = bounds
-    }
-}
-
 @_spi(MapConductorDriver)
 @MainActor
 public final class TomTomMapHost: MapViewCoordinatorBase<TomTomMapViewState>, MapDelegate {
@@ -52,8 +29,9 @@ public final class TomTomMapHost: MapViewCoordinatorBase<TomTomMapViewState>, Ma
     /// React Native のような非 SwiftUI ホストも**同じ入口を通ること**
     /// （手順が二重になっていると片方だけ直る）。
     ///
-    /// 返すのは `MapView` ではなく器の `UIView`。InfoBubble とマーカーアニメを
-    /// 地図の上へ重ねる必要があり、TomTom の `MapView` には差し込めないため。
+    /// 返すのは `MapView` ではなく器の `MapHostView`（ios-sdk-core）。InfoBubble と
+    /// マーカーアニメは地図の上へ兄弟として重ねる（地図ビューの中に入れると
+    /// アクセシビリティから見えない。他のプロバイダも同じ器を返す）。
     public func makeMapView(
         apiKey: String?,
         cameraRestriction: CameraRestriction?,
@@ -70,9 +48,7 @@ public final class TomTomMapHost: MapViewCoordinatorBase<TomTomMapViewState>, Ma
             styleMode: .main
         )
         let mapView = MapView(mapOptions: options)
-        let wrapper = TomTomWrapperView(mapView: mapView, overlayContainer: infoBubbleContainer)
-        wrapper.backgroundColor = .clear
-        attachInfoBubbleContainer(to: wrapper)
+        let wrapper = MapHostView(map: mapView, coordinator: self)
         self.mapView = mapView
 
         mapView.getMapAsync { [weak self] map in
