@@ -46,9 +46,17 @@ final class TomTomMarkerRenderer: MarkerOverlayRendererProtocol {
     func onChange(data: [MarkerOverlayChangeParams<TomTomActualMarker>]) async -> [TomTomActualMarker?] {
         data.map { params in
             guard let marker = params.prev.marker else { return nil }
-            marker.coordinate = params.current.state.position.toCoordinate()
-            marker.image = params.bitmapIcon.bitmap
-            marker.placementAnchor = params.bitmapIcon.anchor
+            // Write only what changed. A Marker whose coordinate is written while it is hidden
+            // (its animation playing on the overlay) stays hidden after `isVisible` turns true
+            // again, so a change that only restarts the animation must leave it alone.
+            let coordinate = params.current.state.position.toCoordinate()
+            if marker.coordinate.latitude != coordinate.latitude || marker.coordinate.longitude != coordinate.longitude {
+                marker.coordinate = coordinate
+            }
+            if params.current.fingerPrint.icon != params.prev.fingerPrint.icon {
+                marker.image = params.bitmapIcon.bitmap
+                marker.placementAnchor = params.bitmapIcon.anchor
+            }
             if params.current.state.getAnimation() == nil {
                 marker.isVisible = params.current.visible
             }
