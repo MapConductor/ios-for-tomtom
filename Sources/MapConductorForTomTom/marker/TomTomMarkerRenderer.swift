@@ -1,5 +1,5 @@
 import CoreLocation
-import MapConductorCore
+@_spi(MapConductorDriver) import MapConductorCore
 import TomTomSDKMapDisplay
 import UIKit
 
@@ -21,6 +21,8 @@ final class TomTomMarkerRenderer: MarkerOverlayRendererProtocol {
     /// When set, drop/bounce animations run on the screen-space overlay layer (projection-independent);
     /// the native marker is hidden for the duration via `isVisible`.
     var animationOverlay: (any MarkerAnimationOverlayHost)?
+    /// The overlay runs of each marker's animations: the latest one shows the marker.
+    private let animationRuns = MarkerAnimationRuns()
 
     init(map: TomTomMap?) {
         self.map = map
@@ -44,9 +46,17 @@ final class TomTomMarkerRenderer: MarkerOverlayRendererProtocol {
     func onChange(data: [MarkerOverlayChangeParams<TomTomActualMarker>]) async -> [TomTomActualMarker?] {
         data.map { params in
             guard let marker = params.prev.marker else { return nil }
-            marker.coordinate = params.current.state.position.toCoordinate()
-            marker.image = params.bitmapIcon.bitmap
-            marker.placementAnchor = params.bitmapIcon.anchor
+            // Write only what changed. A Marker whose coordinate is written while it is hidden
+            // (its animation playing on the overlay) stays hidden after `isVisible` turns true
+            // again, so a change that only restarts the animation must leave it alone.
+            let coordinate = params.current.state.position.toCoordinate()
+            if marker.coordinate.latitude != coordinate.latitude || marker.coordinate.longitude != coordinate.longitude {
+                marker.coordinate = coordinate
+            }
+            if params.current.fingerPrint.icon != params.prev.fingerPrint.icon {
+                marker.image = params.bitmapIcon.bitmap
+                marker.placementAnchor = params.bitmapIcon.anchor
+            }
             if params.current.state.getAnimation() == nil {
                 marker.isVisible = params.current.visible
             }
@@ -68,21 +78,19 @@ final class TomTomMarkerRenderer: MarkerOverlayRendererProtocol {
         let duration: CFTimeInterval = animation == .Bounce ? 2.0 : 0.3
 
         if let overlay = animationOverlay {
-            marker.isVisible = false
             animateStartListener?(entity.state)
             let icon = (entity.state.icon ?? DefaultMarkerIcon()).toBitmapIcon()
-            overlay.start(MarkerAnimationOverlayEntry(
-                id: entity.state.id,
+            animationRuns.play(
+                on: overlay,
                 state: entity.state,
                 icon: icon,
                 animation: animation,
                 duration: duration,
-                onFinished: { [weak self] in
-                    marker.isVisible = true
-                    entity.state.animate(nil)
-                    self?.animateEndListener?(entity.state)
-                }
-            ))
+                hide: { marker.isVisible = false },
+                // onChange updates this Marker in place, so it is the one on the map.
+                show: { marker.isVisible = true },
+                ended: { [weak self] in self?.animateEndListener?(entity.state) }
+            )
             return
         }
 
