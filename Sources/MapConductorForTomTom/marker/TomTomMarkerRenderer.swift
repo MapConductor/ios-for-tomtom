@@ -1,5 +1,5 @@
 import CoreLocation
-import MapConductorCore
+@_spi(MapConductorDriver) import MapConductorCore
 import TomTomSDKMapDisplay
 import UIKit
 
@@ -21,6 +21,8 @@ final class TomTomMarkerRenderer: MarkerOverlayRendererProtocol {
     /// When set, drop/bounce animations run on the screen-space overlay layer (projection-independent);
     /// the native marker is hidden for the duration via `isVisible`.
     var animationOverlay: (any MarkerAnimationOverlayHost)?
+    /// The overlay runs of each marker's animations: the latest one shows the marker.
+    private let animationRuns = MarkerAnimationRuns()
 
     init(map: TomTomMap?) {
         self.map = map
@@ -68,21 +70,19 @@ final class TomTomMarkerRenderer: MarkerOverlayRendererProtocol {
         let duration: CFTimeInterval = animation == .Bounce ? 2.0 : 0.3
 
         if let overlay = animationOverlay {
-            marker.isVisible = false
             animateStartListener?(entity.state)
             let icon = (entity.state.icon ?? DefaultMarkerIcon()).toBitmapIcon()
-            overlay.start(MarkerAnimationOverlayEntry(
-                id: entity.state.id,
+            animationRuns.play(
+                on: overlay,
                 state: entity.state,
                 icon: icon,
                 animation: animation,
                 duration: duration,
-                onFinished: { [weak self] in
-                    marker.isVisible = true
-                    entity.state.animate(nil)
-                    self?.animateEndListener?(entity.state)
-                }
-            ))
+                hide: { marker.isVisible = false },
+                // onChange updates this Marker in place, so it is the one on the map.
+                show: { marker.isVisible = true },
+                ended: { [weak self] in self?.animateEndListener?(entity.state) }
+            )
             return
         }
 
