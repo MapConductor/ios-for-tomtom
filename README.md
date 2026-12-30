@@ -42,11 +42,8 @@ https://mapconductor.com/setup/ios/tomtom/
 <string>YOUR_TOMTOM_API_KEY</string>
 ```
 
-3. Add the TomTom CocoaPods source to your app's `Podfile`:
-
-```ruby
-source 'https://api.tomtom.com/maps-sdk-ios/cocoapods'
-```
+3. With Swift Package Manager, the TomTom SDK (0.76.2) comes in through TomTom's own package
+   (`tomtom-sdk-spm-core`), which `Package.swift` depends on. Nothing has to be downloaded by hand.
 
 ## Usage
 

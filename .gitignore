@@ -9,7 +9,7 @@ Package.resolved
 Packages/
 .build
 
-# TomTom SDK xcframeworks (fetch via scripts/fetch-tomtom-sdk.sh)
+# TomTom SDK xcframeworks fetched by hand before 0.76 (SwiftPM now downloads them)
 Frameworks/
 
 # Sample app (xcodegen-generated project + build output)
