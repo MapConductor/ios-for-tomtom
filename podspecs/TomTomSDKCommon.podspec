@@ -18,14 +18,14 @@
 
 Pod::Spec.new do |s|
   s.name             = 'TomTomSDKCommon'
-  s.version          = '0.74.0'
+  s.version          = '0.75.5'
   s.summary          = 'TomTomSDKCommon'
   s.homepage         = 'https://developer.tomtom.com/'
   s.license          = { :type => 'Copyright', :text => 'Copyright 2022 TomTom N.V., https://developer.tomtom.com/assets/downloads/tomtom-sdks/license.txt' }
   s.author           = 'TomTom N.V.'
   s.source           = {
-    :http => 'https://repositories.tomtom.com/artifactory/cocoapods/TomTomSDKCommon/0.74.0/TomTomSDKCommon.tar.gz',
-    :sha256 => '3dc3c1ace4ae6a71320145c80a61a5a83f4cd043ae916383eb176203cfa42cd6',
+    :http => 'https://repositories.tomtom.com/artifactory/cocoapods/TomTomSDKCommon/0.75.5/TomTomSDKCommon.tar.gz',
+    :sha256 => '12aae41269c0540b7bde9f894eaf564e48e02ff3db5cdccf9d786c41dcc0733e',
   }
 
   s.platform = :ios, '15.0'
@@ -33,5 +33,5 @@ Pod::Spec.new do |s|
   s.ios.frameworks = ['Foundation', 'UIKit', 'Combine', 'CoreLocation', 'Network', 'CoreGraphics']
   s.vendored_frameworks = 'TomTomSDKCommon.xcframework'
 
-  s.ios.dependency 'TomTomSDKBindingFrameworkLoggingInternal', '0.74.0'
+  s.ios.dependency 'TomTomSDKBindingFrameworkLoggingInternal', '0.75.5'
 end

@@ -18,14 +18,14 @@
 
 Pod::Spec.new do |s|
   s.name             = 'TomTomSDKMapDisplay'
-  s.version          = '0.74.0'
+  s.version          = '0.75.5'
   s.summary          = 'TomTomSDKMapDisplay'
   s.homepage         = 'https://developer.tomtom.com/'
   s.license          = { :type => 'Copyright', :text => 'Copyright 2022 TomTom N.V., https://developer.tomtom.com/assets/downloads/tomtom-sdks/license.txt' }
   s.author           = 'TomTom N.V.'
   s.source           = {
-    :http => 'https://repositories.tomtom.com/artifactory/cocoapods/TomTomSDKMapDisplay/0.74.0/TomTomSDKMapDisplay.tar.gz',
-    :sha256 => 'ce893bf5dd7179d60faa9cfb930f358e23ca176dad751e6b7909601fdfe39daf',
+    :http => 'https://repositories.tomtom.com/artifactory/cocoapods/TomTomSDKMapDisplay/0.75.5/TomTomSDKMapDisplay.tar.gz',
+    :sha256 => '274f0183aa436d9238d03e87041ffcbfe8fee884e6d87c186450bb26783900db',
   }
 
   s.platform = :ios, '15.0'
@@ -33,10 +33,10 @@ Pod::Spec.new do |s|
   s.ios.frameworks = ['Foundation', 'UIKit', 'CoreLocation', 'GLKit', 'MetalKit', 'Combine', 'CoreGraphics', 'QuartzCore']
   s.vendored_frameworks = 'TomTomSDKMapDisplay.xcframework'
 
-  s.ios.dependency 'TomTomSDKCommon', '0.74.0'
-  s.ios.dependency 'TomTomSDKFeatureToggle', '0.74.0'
-  s.ios.dependency 'TomTomSDKLocationProvider', '0.74.0'
-  s.ios.dependency 'TomTomSDKBindingMapDisplayEngineInternal', '0.74.0'
-  s.ios.dependency 'TomTomSDKMapTileStoreCommon', '0.74.0'
-  s.ios.dependency 'TomTomSDKTelemetry', '0.74.0'
+  s.ios.dependency 'TomTomSDKCommon', '0.75.5'
+  s.ios.dependency 'TomTomSDKFeatureToggle', '0.75.5'
+  s.ios.dependency 'TomTomSDKLocationProvider', '0.75.5'
+  s.ios.dependency 'TomTomSDKBindingMapDisplayEngineInternal', '0.75.5'
+  s.ios.dependency 'TomTomSDKMapTileStoreCommon', '0.75.5'
+  s.ios.dependency 'TomTomSDKTelemetry', '0.75.5'
 end

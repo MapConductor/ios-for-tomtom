@@ -18,14 +18,14 @@
 
 Pod::Spec.new do |s|
   s.name             = 'TomTomSDKBindingMapDisplayEngineInternal'
-  s.version          = '0.74.0'
+  s.version          = '0.75.5'
   s.summary          = 'TomTomSDKBindingMapDisplayEngineInternal'
   s.homepage         = 'https://developer.tomtom.com/'
   s.license          = { :type => 'Copyright', :text => 'Copyright 2022 TomTom N.V., https://developer.tomtom.com/assets/downloads/tomtom-sdks/license.txt' }
   s.author           = 'TomTom N.V.'
   s.source           = {
-    :http => 'https://repositories.tomtom.com/artifactory/cocoapods/TomTomSDKBindingMapDisplayEngineInternal/0.74.0/TomTomSDKBindingMapDisplayEngineInternal.tar.gz',
-    :sha256 => 'b3ef9d97d6def78ee85622b6c703f7af8d7a4ee3e9b50c28eb0306f3e3876c7e',
+    :http => 'https://repositories.tomtom.com/artifactory/cocoapods/TomTomSDKBindingMapDisplayEngineInternal/0.75.5/TomTomSDKBindingMapDisplayEngineInternal.tar.gz',
+    :sha256 => '43a4797368bcd6db236fd706db958ba95d2e3023efe57dd5d3d3ff45ad49fb2f',
   }
 
   s.platform = :ios, '15.0'

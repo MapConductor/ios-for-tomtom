@@ -18,14 +18,14 @@
 
 Pod::Spec.new do |s|
   s.name             = 'TomTomSDKRoute'
-  s.version          = '0.74.0'
+  s.version          = '0.75.5'
   s.summary          = 'TomTomSDKRoute'
   s.homepage         = 'https://developer.tomtom.com/'
   s.license          = { :type => 'Copyright', :text => 'Copyright 2022 TomTom N.V., https://developer.tomtom.com/assets/downloads/tomtom-sdks/license.txt' }
   s.author           = 'TomTom N.V.'
   s.source           = {
-    :http => 'https://repositories.tomtom.com/artifactory/cocoapods/TomTomSDKRoute/0.74.0/TomTomSDKRoute.tar.gz',
-    :sha256 => '3e377f8d0413ce87b912c62d419de68e545cd37afde5c928e7efa0eca7a3e563',
+    :http => 'https://repositories.tomtom.com/artifactory/cocoapods/TomTomSDKRoute/0.75.5/TomTomSDKRoute.tar.gz',
+    :sha256 => '03d79a8fd1e97c06ab976dbf619673d974365a842cf2edeacdb65859600951cc',
   }
 
   s.platform = :ios, '15.0'
@@ -33,6 +33,6 @@ Pod::Spec.new do |s|
   s.ios.frameworks = ['Foundation', 'CoreLocation']
   s.vendored_frameworks = 'TomTomSDKRoute.xcframework'
 
-  s.ios.dependency 'TomTomSDKCommon', '0.74.0'
-  s.ios.dependency 'TomTomSDKRoutingCommon', '0.74.0'
+  s.ios.dependency 'TomTomSDKCommon', '0.75.5'
+  s.ios.dependency 'TomTomSDKRoutingCommon', '0.75.5'
 end

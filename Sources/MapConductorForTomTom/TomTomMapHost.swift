@@ -51,12 +51,21 @@ public final class TomTomMapHost: MapViewCoordinatorBase<TomTomMapViewState>, Ma
         let wrapper = MapHostView(map: mapView, coordinator: self)
         self.mapView = mapView
 
-        mapView.getMapAsync { [weak self] map in
-            guard let self, self.mapView === mapView else { return }
+        // TomTom 0.75 では、ここ（地図ビューがウィンドウに載る前）で `getMapAsync` に渡した
+        // クロージャが呼ばれず、地図は既定の地球儀のまま止まる。準備完了の通知自体は
+        // `onMapReadyCallback`（と `MapViewDelegate.mapView(_:onMapReady:)`）には届く。
+        // そこで `onMapReadyCallback` と `getMapAsync` の両方で待ち、先に来た方で 1 度だけ
+        // 進める（0.74 は `getMapAsync` で届いていた）。
+        var didHandleReady = false
+        let handleReady: (TomTomMap) -> Void = { [weak self, weak mapView] map in
+            guard !didHandleReady, let self, let mapView, self.mapView === mapView else { return }
+            didHandleReady = true
             self.onMapReady(mapView: mapView, map: map, apiKey: resolvedApiKey)
             self.applyCameraRestriction(cameraRestriction)
             self.updateContent(content)
         }
+        mapView.onMapReadyCallback = { map in handleReady(map) }
+        mapView.getMapAsync { map in handleReady(map) }
         return wrapper
     }
 
