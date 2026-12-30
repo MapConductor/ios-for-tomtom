@@ -18,14 +18,14 @@
 
 Pod::Spec.new do |s|
   s.name             = 'TomTomSDKTelemetry'
-  s.version          = '0.74.0'
+  s.version          = '0.75.5'
   s.summary          = 'TomTomSDKTelemetry'
   s.homepage         = 'https://developer.tomtom.com/'
   s.license          = { :type => 'Copyright', :text => 'Copyright 2022 TomTom N.V., https://developer.tomtom.com/assets/downloads/tomtom-sdks/license.txt' }
   s.author           = 'TomTom N.V.'
   s.source           = {
-    :http => 'https://repositories.tomtom.com/artifactory/cocoapods/TomTomSDKTelemetry/0.74.0/TomTomSDKTelemetry.tar.gz',
-    :sha256 => '21293c22ee9a4e02f15265d09bc0954f6f112fffbd7c0c74e459596a8b7dbe39',
+    :http => 'https://repositories.tomtom.com/artifactory/cocoapods/TomTomSDKTelemetry/0.75.5/TomTomSDKTelemetry.tar.gz',
+    :sha256 => 'ad9a4f021ec74918f21698e2df3a5745381263e15c50b14f92ea1ac83f7367ea',
   }
 
   s.platform = :ios, '15.0'
@@ -33,8 +33,8 @@ Pod::Spec.new do |s|
   s.ios.frameworks = ['Foundation']
   s.vendored_frameworks = 'TomTomSDKTelemetry.xcframework'
 
-  s.ios.dependency 'TomTomSDKCommon', '0.74.0'
-  s.ios.dependency 'TomTomSDKFeatureToggle', '0.74.0'
-  s.ios.dependency 'TomTomSDKLocationProvider', '0.74.0'
-  s.ios.dependency 'TomTomSDKRoute', '0.74.0'
+  s.ios.dependency 'TomTomSDKCommon', '0.75.5'
+  s.ios.dependency 'TomTomSDKFeatureToggle', '0.75.5'
+  s.ios.dependency 'TomTomSDKLocationProvider', '0.75.5'
+  s.ios.dependency 'TomTomSDKRoute', '0.75.5'
 end

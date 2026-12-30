@@ -18,20 +18,20 @@
 
 Pod::Spec.new do |s|
   s.name             = 'TomTomSDKBindingMapDisplayElasticDataProviderInternal'
-  s.version          = '0.74.0'
+  s.version          = '0.75.5'
   s.summary          = 'TomTomSDKBindingMapDisplayElasticDataProviderInternal'
   s.homepage         = 'https://developer.tomtom.com/'
   s.license          = { :type => 'Copyright', :text => 'Copyright 2022 TomTom N.V., https://developer.tomtom.com/assets/downloads/tomtom-sdks/license.txt' }
   s.author           = 'TomTom N.V.'
   s.source           = {
-    :http => 'https://repositories.tomtom.com/artifactory/cocoapods/TomTomSDKBindingMapDisplayElasticDataProviderInternal/0.74.0/TomTomSDKBindingMapDisplayElasticDataProviderInternal.tar.gz',
-    :sha256 => '9a9baee6040d7893f2494b26d073370de4171e6c1f15ad171013b26ce7f0394d',
+    :http => 'https://repositories.tomtom.com/artifactory/cocoapods/TomTomSDKBindingMapDisplayElasticDataProviderInternal/0.75.5/TomTomSDKBindingMapDisplayElasticDataProviderInternal.tar.gz',
+    :sha256 => '08988c8e3b03816003870b44e2dac64085bf5962955c7a46024aa46f73f18155',
   }
 
   s.platform = :ios, '15.0'
   s.swift_version = '5.0'
   s.vendored_frameworks = 'TomTomSDKBindingMapDisplayElasticDataProviderInternal.xcframework'
 
-  s.ios.dependency 'TomTomSDKCommon', '0.74.0'
-  s.ios.dependency 'TomTomSDKTelemetry', '0.74.0'
+  s.ios.dependency 'TomTomSDKCommon', '0.75.5'
+  s.ios.dependency 'TomTomSDKTelemetry', '0.75.5'
 end

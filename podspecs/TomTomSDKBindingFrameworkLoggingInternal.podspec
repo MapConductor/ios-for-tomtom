@@ -18,14 +18,14 @@
 
 Pod::Spec.new do |s|
   s.name             = 'TomTomSDKBindingFrameworkLoggingInternal'
-  s.version          = '0.74.0'
+  s.version          = '0.75.5'
   s.summary          = 'TomTomSDKBindingFrameworkLoggingInternal'
   s.homepage         = 'https://developer.tomtom.com/'
   s.license          = { :type => 'Copyright', :text => 'Copyright 2022 TomTom N.V., https://developer.tomtom.com/assets/downloads/tomtom-sdks/license.txt' }
   s.author           = 'TomTom N.V.'
   s.source           = {
-    :http => 'https://repositories.tomtom.com/artifactory/cocoapods/TomTomSDKBindingFrameworkLoggingInternal/0.74.0/TomTomSDKBindingFrameworkLoggingInternal.tar.gz',
-    :sha256 => '18f436fb73272722231fe4acaa4511e5206882751e475017397043c008e26c75',
+    :http => 'https://repositories.tomtom.com/artifactory/cocoapods/TomTomSDKBindingFrameworkLoggingInternal/0.75.5/TomTomSDKBindingFrameworkLoggingInternal.tar.gz',
+    :sha256 => 'c7f100593c93543f14fd455e5f451a13097c7bf9e829aa9539fbd1904a8e1a19',
   }
 
   s.platform = :ios, '15.0'

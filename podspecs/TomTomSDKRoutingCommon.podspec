@@ -18,14 +18,14 @@
 
 Pod::Spec.new do |s|
   s.name             = 'TomTomSDKRoutingCommon'
-  s.version          = '0.74.0'
+  s.version          = '0.75.5'
   s.summary          = 'TomTomSDKRoutingCommon'
   s.homepage         = 'https://developer.tomtom.com/'
   s.license          = { :type => 'Copyright', :text => 'Copyright 2022 TomTom N.V., https://developer.tomtom.com/assets/downloads/tomtom-sdks/license.txt' }
   s.author           = 'TomTom N.V.'
   s.source           = {
-    :http => 'https://repositories.tomtom.com/artifactory/cocoapods/TomTomSDKRoutingCommon/0.74.0/TomTomSDKRoutingCommon.tar.gz',
-    :sha256 => '84637fc1d7681f666fef58100f7b6acbb95ec0c08f023213cd2fd2aa366aaf5a',
+    :http => 'https://repositories.tomtom.com/artifactory/cocoapods/TomTomSDKRoutingCommon/0.75.5/TomTomSDKRoutingCommon.tar.gz',
+    :sha256 => '9688c2c7dc4ec43d1cac19083bc0065cd4f5059bf0500093b451bafd884647ff',
   }
 
   s.platform = :ios, '15.0'
@@ -33,6 +33,6 @@ Pod::Spec.new do |s|
   s.ios.frameworks = ['Foundation']
   s.vendored_frameworks = 'TomTomSDKRoutingCommon.xcframework'
 
-  s.ios.dependency 'TomTomSDKCommon', '0.74.0'
-  s.ios.dependency 'TomTomSDKFeatureToggle', '0.74.0'
+  s.ios.dependency 'TomTomSDKCommon', '0.75.5'
+  s.ios.dependency 'TomTomSDKFeatureToggle', '0.75.5'
 end
