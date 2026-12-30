@@ -9,23 +9,13 @@ let coreDependency: Package.Dependency = usingLocalCore
     ? .package(path: "../ios-sdk-core")
     : .package(url: "https://github.com/MapConductor/ios-sdk-core", from: "1.5.0")
 
-// TomTom Orbis Maps Display SDK (0.75.5) and its transitive closure, distributed as binary
-// xcframeworks from TomTom's public artifactory. Fetch them into `Frameworks/` with
-// `scripts/fetch-tomtom-sdk.sh` (they are not committed). Keep this list in sync with
-// PODS in that script.
-let tomtomFrameworks = [
-    "TomTomSDKMapDisplay",
-    "TomTomSDKCommon",
-    "TomTomSDKFeatureToggle",
-    "TomTomSDKLocationProvider",
-    "TomTomSDKBindingMapDisplayEngineInternal",
-    "TomTomSDKBindingFrameworkLoggingInternal",
-    "TomTomSDKBindingMapDisplayElasticDataProviderInternal",
-    "TomTomSDKMapTileStoreCommon",
-    "TomTomSDKTelemetry",
-    "TomTomSDKRoute",
-    "TomTomSDKRoutingCommon",
-]
+// TomTom Orbis Maps SDK, from TomTom's own Swift package. It declares every module as a
+// binaryTarget on TomTom's SPM artifactory (with checksums) together with the dependency
+// closure, so nothing has to be fetched by hand. TomTom recommends an exact version.
+//
+// CocoaPods is a separate path: podspecs/ stays on 0.75.5, the last version TomTom
+// published to its CocoaPods artifactory.
+let tomtomVersion: Version = "0.76.2"
 
 let package = Package(
     name: "ios-for-tomtom",
@@ -41,15 +31,15 @@ let package = Package(
     ],
     dependencies: [
         coreDependency,
+        .package(url: "https://github.com/tomtom-international/tomtom-sdk-spm-core", exact: tomtomVersion),
     ],
-    targets: tomtomFrameworks.map { name in
-        .binaryTarget(name: name, path: "Frameworks/\(name).xcframework")
-    } + [
+    targets: [
         .target(
             name: "MapConductorForTomTom",
             dependencies: [
                 .product(name: "MapConductorCore", package: "ios-sdk-core"),
-            ] + tomtomFrameworks.map { .byName(name: $0) }
+                .product(name: "TomTomSDKMapDisplay", package: "tomtom-sdk-spm-core"),
+            ]
         ),
         .testTarget(
             name: "MapConductorForTomTomTests",
